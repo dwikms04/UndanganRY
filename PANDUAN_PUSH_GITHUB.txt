@@ -1,0 +1,99 @@
+PANDUAN PUSH GITHUB
+Repo: https://github.com/dwikms04/UndanganRY.git
+Folder yang di-push: C:\Users\Malaaa\undangan-digital
+
+============================================================
+1. INSTALL GIT (jika perintah "git" tidak dikenali)
+============================================================
+Buka PowerShell, jalankan:
+
+winget install --id Git.Git -e --source winget
+
+Lalu TUTUP dan buka lagi PowerShell (atau restart PC).
+
+Alternatif manual: download & install dari https://git-scm.com/download/win
+
+============================================================
+2. MASUK KE FOLDER PROJECT
+============================================================
+cd "C:\Users\Malaaa\undangan-digital"
+
+============================================================
+3. INISIALISASI & COMMIT
+============================================================
+git init
+git add .
+git commit -m "Upload undangan digital Ratih & Yogi"
+git branch -M main
+
+============================================================
+4. PASANG REMOTE
+============================================================
+Pakai SATU dari dua perintah ini:
+
+A. Kalau remote belum ada:
+
+git remote add origin https://github.com/dwikms04/UndanganRY.git
+
+B. Kalau muncul error "remote origin already exists":
+
+git remote set-url origin https://github.com/dwikms04/UndanganRY.git
+
+Cek remote:
+
+git remote -v
+
+============================================================
+5. PUSH
+============================================================
+git push -u origin main
+
+Kalau muncul prompt login GitHub:
+- Username: dwikms04
+- Password: Personal Access Token (PAT), BUKAN password akun
+
+Cara buat PAT:
+GitHub -> Settings -> Developer settings ->
+Personal access tokens -> Tokens (classic) ->
+Generate new token (classic) -> centang "repo" -> Generate token ->
+copy token, lalu paste saat diminta password.
+
+============================================================
+6. KALAU PUSH DITOLAK (repo sudah ada README/isian)
+============================================================
+git pull origin main --allow-unrelated-histories --no-rebase
+git push -u origin main
+
+(Jangan pakai force kecuali Anda yakin ingin menimpa isi repo.)
+
+============================================================
+7. AKTIFKAN GITHUB PAGES
+============================================================
+Di repo GitHub:
+Settings -> Pages -> Source: Deploy from a branch ->
+Branch: main, folder: / (root) -> Save
+
+Tunggu beberapa menit, lalu buka:
+https://dwikms04.github.io/UndanganRY/
+
+============================================================
+8. PENTING UNTUK RSVP ONLINE
+============================================================
+GitHub Pages tidak bisa menjalankan PHP/MySQL.
+RSVP sudah diganti ke Supabase. Isi ini di index.html SEBELUM commit/push:
+
+var SB_URL = 'https://xxxx.supabase.co';
+var SB_KEY = 'anon/public key'; // JANGAN service_role
+
+SQL Supabase (SQL Editor):
+
+create table public.rsvp (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  name text not null,
+  status text not null check (status in ('hadir','tidak','ragu')),
+  message text
+);
+alter table public.rsvp enable row level security;
+create policy "public read rsvp" on public.rsvp for select to anon using (true);
+create policy "public insert rsvp" on public.rsvp for insert to anon with check (true);
