@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b2740">
-<title>The Wedding of Ratih &amp; Yogi</title>
-<meta name="description" content="Undangan digital pernikahan Ratih Asro'ah & Yogi Alvadi Ilham Nazzahri.">
+<title>The Wedding of Yogi &amp; Ratih</title>
+<meta name="description" content="Undangan digital pernikahan Yogi Alvadi Ilham Nazzahri & Ratih Asro'ah.">
 <!-- Sembunyikan gambar yang gagal dimuat agar placeholder tetap rapi saat offline -->
 <script>window.addEventListener('error',function(e){if(e.target&&e.target.tagName==='IMG'){e.target.style.display='none';}},true);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -559,7 +559,7 @@ h2.title{font-size:38px;color:var(--navy);margin-bottom:8px}
       <svg class="cover-ornament"><use href="#orn"/></svg>
       <div class="cover-kicker">The Wedding Of</div>
       <!-- EDIT DI SINI: nama pasangan -->
-      <h1 class="cover-names">Ratih<span class="amp">&amp;</span>Yogi</h1>
+      <h1 class="cover-names">Yogi<span class="amp">&amp;</span>Ratih</h1>
       <!-- EDIT DI SINI: tanggal di cover -->
       <div class="cover-date">27 . 12 . 2026</div>
       <div class="guest-box">
@@ -596,22 +596,22 @@ h2.title{font-size:38px;color:var(--navy);margin-bottom:8px}
       <!-- EDIT DI SINI: foto, nama, orang tua, Instagram -->
       <div class="couple-card">
         <div class="photo-wrap round">
-          <img src="assets/rth.jpeg" alt="Foto Ratih Asro'ah">
+          <img src="assets/yogi.jpeg" alt="Foto Yogi Alvadi Ilham Nazzahri">
         </div>
-        <h3>Ratih Asro'ah</h3>
-        <div class="role">Putri dari Bapak Darmanto &amp; Ibu Sri Widiawati</div>
-        <a class="insta" href="https://www.instagram.com/rth.asro_?evlk=MTdmc3pmY3FpaDcweQ==" target="_blank" rel="noopener"><svg><use href="#ic-ig"/></svg> @rth.asro_</a>
+        <h3>Yogi Alvadi Ilham Nazzahri</h3>
+        <div class="role">Putra dari Bapak Sudik &amp; Ibu Halimah</div>
+        <a class="insta" href="https://www.instagram.com/yogi_alvadi_?lqvp=ZHg4ODlmaWh1ZWZh" target="_blank" rel="noopener"><svg><use href="#ic-ig"/></svg> @yogi_alvadi_</a>
       </div>
 
       <div class="amp-large">&amp;</div>
 
       <div class="couple-card">
         <div class="photo-wrap round">
-          <img src="assets/yogi.jpeg" alt="Foto Yogi Alvadi Ilham Nazzahri">
+          <img src="assets/rth.jpeg" alt="Foto Ratih Asro'ah">
         </div>
-        <h3>Yogi Alvadi Ilham Nazzahri</h3>
-        <div class="role">Putra dari Bapak Sudik &amp; Ibu Halimah</div>
-        <a class="insta" href="https://www.instagram.com/yogi_alvadi_?lqvp=ZHg4ODlmaWh1ZWZh" target="_blank" rel="noopener"><svg><use href="#ic-ig"/></svg> @yogi_alvadi_</a>
+        <h3>Ratih Asro'ah</h3>
+        <div class="role">Putri dari Bapak Darmanto &amp; Ibu Sri Widiawati</div>
+        <a class="insta" href="https://www.instagram.com/rth.asro_?evlk=MTdmc3pmY3FpaDcweQ==" target="_blank" rel="noopener"><svg><use href="#ic-ig"/></svg> @rth.asro_</a>
       </div>
     </div>
   </section>
@@ -793,7 +793,7 @@ h2.title{font-size:38px;color:var(--navy);margin-bottom:8px}
     <div class="reveal">
       <svg class="cover-ornament"><use href="#orn"/></svg>
       <p>Merupakan suatu kebahagiaan dan kehormatan bagi kami, apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.</p>
-      <h2>Ratih &amp; Yogi</h2>
+      <h2>Yogi &amp; Ratih</h2>
       <div class="divider"><svg><use href="#orn"/></svg></div>
       <p style="font-family:var(--serif);font-style:italic;font-size:17px">Sampai bertemu di hari yang bahagia.</p>
       <div class="credit">Made with ♥ Dwi Komala Sari</div>
@@ -934,16 +934,16 @@ document.querySelectorAll('.copy-btn').forEach(function(btn){
 });
 
 /* ============================================================
-   6. RSVP / KONFIRMASI KEHADIRAN (Supabase - bisa untuk GitHub Pages)
+   6. RSVP / KONFIRMASI KEHADIRAN (Supabase - bisa untuk GitHub Pages / Vercel)
    ------------------------------------------------------------
-   CATATAN: GitHub Pages tidak bisa pakai PHP/MySQL/phpMyAdmin.
-   Supaya data masuk online saat di-host di GitHub, pakai Supabase (gratis).
+   CATATAN: GitHub Pages / Vercel tidak bisa pakai PHP/MySQL/phpMyAdmin.
+   Supaya data masuk online, pakai Supabase (gratis).
 
    CARA AKTIFKAN:
-   1. Buat project di https://supabase.com
+   1. Buat project di https://supabase.com (bisa daftar pakai email)
    2. SQL Editor -> jalankan:
 
-      create table public.rsvp (
+      create table if not exists public.rsvp (
         id bigint generated always as identity primary key,
         created_at timestamptz not null default now(),
         name text not null,
@@ -951,15 +951,23 @@ document.querySelectorAll('.copy-btn').forEach(function(btn){
         message text
       );
       alter table public.rsvp enable row level security;
+
+       -- PENTING: policy saja tidak cukup. Role anon juga butuh GRANT.
+       -- Tanpa ini Supabase balas error 42501: permission denied for table rsvp.
+       grant usage on schema public to anon;
+       grant select on public.rsvp to anon;
+       grant insert on public.rsvp to anon;
+      drop policy if exists "public read rsvp" on public.rsvp;
       create policy "public read rsvp" on public.rsvp for select to anon using (true);
+      drop policy if exists "public insert rsvp" on public.rsvp;
       create policy "public insert rsvp" on public.rsvp for insert to anon with check (true);
 
    3. Project Settings -> API:
       - Project URL  -> isi SB_URL
       - anon public key -> isi SB_KEY (JANGAN service_role)
    ============================================================ */
-var SB_URL = 'https://dixunnmghuyrgzqcdxnm.supabase.co'; // contoh: https://xxxx.supabase.co
-var SB_KEY = 'sb_publishable_8V2vXmG8qRTcMXoZ0sYLMQ_T8bKliP8'; // anon/public key
+var SB_URL = 'https://dixunnmghuyrgzqcdxnm.supabase.co';
+var SB_KEY = 'sb_publishable_8V2vXmG8qRTcMXoZ0sYLMQ_T8bKliP8';
 var SB_TABLE = 'rsvp';
 
 (function(){
@@ -1012,7 +1020,7 @@ var SB_TABLE = 'rsvp';
     try {
       var remote = await fetchRemote();
       if (remote) { render(remote); return; }
-    } catch(e){}
+    } catch(e){ console.error('Gagal ambil data Supabase:', e); }
     render(localLoad().slice().reverse());
   }
 
@@ -1024,14 +1032,14 @@ var SB_TABLE = 'rsvp';
     var entry = { name: name.replace(/[<>\?\%\$=]/g, '').slice(0,100), status: status, message: null };
 
     var posted = false;
-    try { posted = await postRemote(entry); } catch(e){}
+    try { posted = await postRemote(entry); } catch(e){ console.error('Gagal kirim ke Supabase:', e); }
     if (!posted) {
       var data = localLoad(); data.push(entry); localSave(data);
     }
     form.reset();
     var def = document.querySelector('input[name="status"][value="hadir"]');
     if (def) def.checked = true;
-    showToast(posted ? 'Terima kasih, konfirmasi tersimpan ✦' : (remoteReady ? 'Gagal kirim, coba lagi' : 'Tersimpan di browser Anda ✦'));
+    showToast(posted ? 'Terima kasih, konfirmasi tersimpan ✦' : (remoteReady ? 'Gagal kirim, coba lagi (lihat console)' : 'Database belum terhubung, tersimpan di browser ✦'));
     refresh();
   });
   refresh();
